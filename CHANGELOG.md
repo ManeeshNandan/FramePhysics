@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — Advanced photography lab
+
+- Add close-focus optics and bounded focus-stack planner with coverage diagram and CSV capture positions.
+- Add adjustable distortion, vignetting, lateral chromatic shift and diffraction post-processing to both view modes.
+- Add polygonal aperture sampling and night scene in 3D mode.
+- Add 18 advanced numerical and image-processing checks (73 total).
+
 ## 0.4.0 — Equipment comparison lab
 
 - Add four manufacturer-sourced camera and four prime lens profiles, custom profiles, and two independent numerical comparison panels.

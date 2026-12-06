@@ -19,3 +19,5 @@ jobs:
       - run: node --check site/scene3d.js
       - run: node --check site/equipment.js
       - run: node --check site/equipment-ui.js
+      - run: node --check site/advanced.js
+      - run: node --check site/macro-ui.js

@@ -11,7 +11,7 @@ precision highp float;
 out vec4 outColor;
 uniform vec2 resolution, halfField;
 uniform float apertureRadius, focusDistance, cameraX, cameraHeight, yaw, subjectZ, backgroundZ, speed, shutter;
-uniform int sceneType, samples;
+uniform int sceneType, samples, blades;
 const float PI=3.14159265359;
 const vec3 SUN=vec3(-0.4364358,0.8728716,-0.2182179);
 struct Hit {float t;vec3 normal;vec3 color;float emission;};
@@ -78,12 +78,13 @@ vec3 trace(vec3 ro,vec3 rd,float time){
   ellipsoid(h,ro,rd,vec3(k*spacing+spacing*.25,1.25+float(i%3)*.45,z-1.0),vec3(radius),i%2==0?vec3(1,.55,.15):vec3(.30,.73,1),1.0);
  }
  if(h.t>=1e4){
+  if(sceneType==3)return vec3(.006,.012,.028);
   float v=clamp(rd.y*.8+.35,0.0,1.0);
   return mix(vec3(.68,.43,.27),vec3(.15,.36,.62),v);
  }
  float diffuse=max(0.0,dot(h.normal,SUN));
- float fog=1.0-exp(-h.t*.006);
- vec3 lit=h.color*(.36+.64*diffuse);
+ float fog=1.0-exp(-h.t*(sceneType==3?.001:.006));
+ vec3 lit=h.color*(sceneType==3?(.025+.08*diffuse):(.36+.64*diffuse));
  return mix(mix(lit,h.color,h.emission),vec3(.38,.45,.50),fog*.7);
 }
 vec3 encode(vec3 v){v=clamp(v,0.0,1.0);return mix(12.92*v,1.055*pow(v,vec3(1.0/2.4))-.055,step(vec3(.0031308),v));}
@@ -99,6 +100,7 @@ void main(){
   float fi=float(i),n=float(samples);
   float r=samples==1?0.0:sqrt((fi+.5)/n)*apertureRadius;
   float angle=fi*2.39996323;
+  if(blades>=3){float sector=2.0*PI/float(blades);float local=mod(angle+sector*.5,sector)-sector*.5;r*=cos(PI/float(blades))/cos(local);}
   vec3 origin=eye+r*(right*cos(angle)+up*sin(angle));
   float time=((fi+.5)/n-.5)*shutter;
   color+=trace(origin,normalize(target-origin),time);
@@ -117,7 +119,7 @@ export class SceneRenderer {
   gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||'Shader link failed');
   this.program=program;this.vao=gl.createVertexArray();this.uniforms={};
-  for(const name of ['resolution','halfField','apertureRadius','focusDistance','cameraX','cameraHeight','yaw','subjectZ','backgroundZ','speed','shutter','sceneType','samples'])this.uniforms[name]=gl.getUniformLocation(program,name);
+  for(const name of ['resolution','halfField','apertureRadius','focusDistance','cameraX','cameraHeight','yaw','subjectZ','backgroundZ','speed','shutter','sceneType','samples','blades'])this.uniforms[name]=gl.getUniformLocation(program,name);
  }
  render(settings,sensorWidth){
   const gl=this.gl;if(gl.isContextLost())throw new Error('WebGL context lost');
@@ -126,7 +128,8 @@ export class SceneRenderer {
   const u=this.uniforms, f=(k,v)=>gl.uniform1f(u[k],v);
   gl.uniform2f(u.resolution,this.canvas.width,this.canvas.height);gl.uniform2f(u.halfField,g.halfX,g.halfY);
   f('apertureRadius',g.apertureRadius);f('focusDistance',g.focus);f('cameraX',settings.cameraX);f('cameraHeight',settings.cameraHeight);f('yaw',settings.yaw*Math.PI/180);f('subjectZ',settings.subject);f('backgroundZ',settings.background);f('speed',settings.speed);f('shutter',1/settings.shutter);
-  gl.uniform1i(u.sceneType,({portrait:0,street:1,landscape:2})[settings.preset]??0);
+  gl.uniform1i(u.sceneType,({portrait:0,street:1,landscape:2,night:3})[settings.preset]??0);
+  gl.uniform1i(u.blades,settings.blades||0);
   gl.uniform1i(u.samples,settings.quality==='draft'?1:settings.quality==='high'?12:6);
   gl.drawArrays(gl.TRIANGLES,0,3);
   if(gl.getError()!==gl.NO_ERROR)throw new Error('WebGL rendering failed');

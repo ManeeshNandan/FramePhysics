@@ -4,7 +4,7 @@
 
 [![Tests](https://github.com/ManeeshNandan/FramePhysics/actions/workflows/ci.yml/badge.svg)](https://github.com/ManeeshNandan/FramePhysics/actions/workflows/ci.yml)
 
-**Version 0.4.0 — early development preview.** Not a calibrated camera simulator or a stable release.
+**Version 0.5.0 — early development preview.** Not a calibrated camera simulator or a stable release.
 
 ## Features
 
@@ -12,7 +12,9 @@
 - Equipment comparison with four sourced camera bodies and four prime lenses (Sony, Nikon, Canon, Fujifilm), custom sensor/lens fields, native mount checks and direct simulator application.
 - Adjustable focal length, aperture, focus distance, sensor format, shutter speed and ISO.
 - Native WebGL2 analytical 3D scenes with camera yaw, height and lateral position, movable subject/background, finite-focus perspective and sampled circular aperture and shutter.
-- Three scene distance presets, illustrative layered Gaussian blur, directional motion blur, linear-light exposure and seeded synthetic ISO grain.
+- Macro optics and focus-stack planning with magnification, effective aperture, bellows loss, diffraction, overlap chart and CSV capture positions (not image fusion).
+- Adjustable radial distortion, vignetting, lateral chromatic shift, diffraction approximation, polygonal aperture sampling and night scene preset.
+- Four scene distance presets, illustrative layered Gaussian blur, directional motion blur, linear-light exposure and seeded synthetic ISO grain.
 - Live RGB histogram computed from rendered pixels, clipping indicators, exposure meter and frozen reference comparison.
 - Focus range diagram, shareable settings URL and downloadable JSON settings.
 - Responsive interface, no account, external assets, analytics, backend or runtime dependencies.
@@ -37,11 +39,11 @@ The `site/` directory is the complete static application. A GitHub Actions Pages
 
 ## Scientific model
 
-See [model notes](docs/optics.md) and [equipment sources](docs/equipment.md). Equipment profiles are nominal optical presets, not measured lens/sensor calibration. 3D mode traces analytic geometry through a sampled ideal thin lens; the 2D fallback is a fixed stylized illustration. Neither is a calibrated photographic simulation. Exposure is linear-light relative to an assumed scene EV; grain and directional Gaussian motion are illustrative models, not calibrated sensor or shutter models. Lens distortions, measured lens profiles, arbitrary object editing and full light transport are not implemented. WebGL2 availability and sampling performance vary by device.
+See [model notes](docs/optics.md) and [equipment sources](docs/equipment.md). Equipment profiles are nominal optical presets, not measured lens/sensor calibration. 3D mode traces analytic geometry through a sampled ideal thin lens; the 2D fallback is a fixed stylized illustration. Neither is a calibrated photographic simulation. Exposure is linear-light relative to an assumed scene EV; grain and directional Gaussian motion are illustrative models, not calibrated sensor or shutter models. Measured lens profiles, arbitrary object editing and full light transport are not implemented. WebGL2 availability and sampling performance vary by device.
 
 ## Roadmap
 
-- v0.5: macro optics and advanced photography
+- v0.6: cinematography and rack-focus tools
 - Later: macro, cinematography, lessons, offline operation and browser validation
 
 ## License
