@@ -1,0 +1,16 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {cameraGeometry,focusPlanePoint,lensRay,cameraDepth} from '../site/geometry.js';
+test("center point on focus plane",()=>assert.ok((()=>focusPlanePoint(0,0,cameraGeometry({focal:50,aperture:2,sensorWidth:36,distance:3}))[2]===3)()));
+test("lens radius from f-number",()=>assert.ok((()=>cameraGeometry({focal:50,aperture:2,sensorWidth:36,distance:3}).apertureRadius===.0125)()));
+test("stopping down reduces radius",()=>assert.ok((()=>cameraGeometry({focal:50,aperture:8,sensorWidth:36,distance:3}).apertureRadius===.003125)()));
+test("longer focal length narrows view",()=>assert.ok((()=>{const p={focal:50,aperture:2,sensorWidth:36,distance:3};return cameraGeometry({...p,focal:100}).halfX<cameraGeometry(p).halfX})()));
+test("smaller sensor narrows view",()=>assert.ok((()=>{const p={focal:50,aperture:2,sensorWidth:36,distance:3};return cameraGeometry({...p,sensorWidth:23.6}).halfX<cameraGeometry(p).halfX})()));
+test("finite focus image distance",()=>assert.ok((()=>cameraGeometry({focal:50,aperture:2,sensorWidth:36,distance:1}).halfX<36/100)()));
+test("aspect ratio",()=>assert.ok((()=>{const g=cameraGeometry({focal:50,aperture:2,sensorWidth:36,distance:3,width:720,height:420});return Math.abs(g.halfY/g.halfX-420/720)<1e-12})()));
+test("rays converge on the focus plane",()=>assert.ok((()=>{const g=cameraGeometry({focal:85,aperture:1.8,sensorWidth:36,distance:3}),p=focusPlanePoint(.4,-.2,g);return [[0,0],[.5,.5],[-.7,0]].every(([u,v])=>{const r=lensRay(.4,-.2,u,v,g),t=g.focus/r.direction[2];return p.every((q,i)=>Math.abs(q-r.origin[i]-t*r.direction[i])<1e-12)})})()));
+test("normalized ray",()=>assert.ok((()=>Math.abs(Math.hypot(...lensRay(.8,.2,.5,0,cameraGeometry({focal:85,aperture:1.8,sensorWidth:36,distance:3})).direction)-1)<1e-12)()));
+test("axial depth unchanged at zero yaw",()=>assert.ok((()=>cameraDepth(2,10,1,0)===10)()));
+test("yaw changes axial depth",()=>assert.ok((()=>Math.abs(cameraDepth(0,10,0,60)-5)<1e-12)()));
+test("invalid lens sample rejected",()=>assert.ok((()=>{try{lensRay(0,0,2,0,cameraGeometry({focal:50,aperture:2,sensorWidth:36,distance:3}));return false}catch(e){return e instanceof RangeError}})()));
+test("invalid focus rejected",()=>assert.ok((()=>{try{cameraGeometry({focal:200,aperture:2,sensorWidth:36,distance:.1});return false}catch(e){return e instanceof RangeError}})()));

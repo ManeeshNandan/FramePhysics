@@ -15,3 +15,5 @@ jobs:
       - run: npm test
       - run: node --check site/app.js
       - run: node --check site/exposure.js
+      - run: node --check site/geometry.js
+      - run: node --check site/scene3d.js
