@@ -1,6 +1,6 @@
 const scope=new URL(self.registration.scope);
 const prefix='framephysics:'+scope.pathname+':';
-const CACHE=prefix+'0.8.0';
+const CACHE=prefix+'0.9.0';
 const ASSETS=["./index.html","./style.css","./app.js","./optics.js","./exposure.js","./geometry.js","./scene3d.js","./equipment.js","./equipment-ui.js","./advanced.js","./macro-ui.js","./cinema.js","./cinema-ui.js","./academy.js","./academy-ui.js","./projects.js","./projects-ui.js","./offline.js","./manifest.webmanifest","./icon.svg"];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(p=>new Request(new URL(p,scope),{cache:'reload'})))))});
 self.addEventListener('activate',event=>{event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith(prefix)&&name!==CACHE)await caches.delete(name);await self.clients.claim()})())});

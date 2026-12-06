@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 — Release qualification preview
+
+- Add browser matrix and mandatory Chromium software WebGL shader checks, offline reload, project/PNG round-trip, academy and viewport checks.
+- Add deployment gate, scoped content security policy, skip navigation, image roles, slider descriptions, and overflow fixes.
+- Cache frozen reference rendering and use an exposure lookup table; preserve fractional shared settings and avoid duplicate SVG namespaces.
+- Add three qualification unit checks (135 total); browser results are tracked separately.
+
 ## 0.8.0 — Offline workspace and projects
 
 - Add scoped PWA manifest, SVG icon, service worker and versioned offline cache.

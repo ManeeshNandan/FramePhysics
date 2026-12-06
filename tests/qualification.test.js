@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {renderPixels} from '../site/exposure.js';
+test('rendered pixels deterministic after lookup optimization',()=>{const a=Uint8ClampedArray.from([0,64,128,255,255,128,32,255]),b=a.slice();assert.deepEqual(renderPixels(a,1,400,123),renderPixels(b,1,400,123));assert.deepEqual(a,b)});
+test('HTML security policy and keyboard skip link present',()=>{const html=readFileSync(new URL('../site/index.html',import.meta.url),'utf8');assert.match(html,/Content-Security-Policy/);assert.match(html,/object-src 'none'/);assert.match(html,/href="#mainContent"/)});
+test('service worker version follows package',()=>{const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));const sw=readFileSync(new URL('../site/sw.js',import.meta.url),'utf8');assert.ok(sw.includes("prefix+'"+pkg.version+"'"))});

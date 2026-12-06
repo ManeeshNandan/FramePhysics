@@ -17,6 +17,7 @@ export function linearToSrgb(v){return v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055
 export function renderPixels(data,stops,iso,seed=1){
  if(data.length%4!==0||!Number.isFinite(stops))throw new RangeError("Invalid pixels");
  const gain=2**Math.max(-20,Math.min(20,stops)),sigma=noiseSigma(iso);
+ const linearLookup=Float64Array.from({length:256},(_,i)=>srgbToLinear(i/255)*gain);
  let rng=seed>>>0;
  const random=()=>{rng=(Math.imul(1664525,rng)+1013904223)>>>0;return (rng+.5)/4294967296};
  const hist=Array.from({length:3},()=>Array(64).fill(0));let shadows=0,highlights=0,count=0;
@@ -25,7 +26,7 @@ export function renderPixels(data,stops,iso,seed=1){
   const n=sigma*Math.sqrt(-2*Math.log(random()))*Math.cos(2*Math.PI*random());
   let dark=true,bright=false;
   for(let k=0;k<3;k++){
-   const linear=Math.max(0,Math.min(1,srgbToLinear(data[i+k]/255)*gain+n));
+   const linear=Math.max(0,Math.min(1,linearLookup[data[i+k]]+n));
    const code=Math.round(Math.max(0,Math.min(1,linearToSrgb(linear)))*255);
    data[i+k]=code;hist[k][Math.min(63,code>>2)]++;dark=dark&&code<=3;bright=bright||code>=252;
   }

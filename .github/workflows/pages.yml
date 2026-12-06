@@ -38,6 +38,9 @@ jobs:
       - run: node --check site/projects-ui.js
       - run: node --check site/offline.js
       - run: node --check site/sw.js
+      - run: npm install --ignore-scripts --no-audit --no-fund --package-lock=false
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:browser
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
