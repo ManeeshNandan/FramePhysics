@@ -1,3 +1,4 @@
+import {validateTimeline} from './projects.js';
 import {shutterSeconds,shotFrame,shotFrameCount} from './cinema.js';
 export function mountCinema(root,read,apply){
  const el=(tag,props={},label)=>{const n=document.createElement(tag);Object.assign(n,props);if(label!==undefined)n.textContent=label;return n};
@@ -55,4 +56,5 @@ export function mountCinema(root,read,apply){
   const url=URL.createObjectURL(new Blob([lines.join('\n')+'\n'],{type:'text/csv'}));const link=el('a',{href:url,download:'framephysics-shot.csv'});link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }catch(e){readout.textContent=e.message}});
  locked(false);info();
+ return {snapshot(){config();return validateTimeline({fps:Number(fps.value),angle:angle.valueAsNumber,duration:duration.valueAsNumber,aspect:Number(aspect.value),squeeze:Number(squeeze.value),easing:easing.value,focusMode:focusMode.value,position:Number(track.value)/1000,a,b})},restore(value){const t=validateTimeline(value);generation++;locked(false);a=t.a;b=t.b;for(const [input,v] of [[fps,t.fps],[angle,t.angle],[duration,t.duration],[aspect,t.aspect],[squeeze,t.squeeze],[easing,t.easing],[focusMode,t.focusMode]])input.value=String(v);track.value=String(Math.round(t.position*1000));info();readout.textContent='Timeline restored.'}};
 }

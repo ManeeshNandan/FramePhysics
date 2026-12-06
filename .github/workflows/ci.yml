@@ -25,3 +25,7 @@ jobs:
       - run: node --check site/cinema-ui.js
       - run: node --check site/academy.js
       - run: node --check site/academy-ui.js
+      - run: node --check site/projects.js
+      - run: node --check site/projects-ui.js
+      - run: node --check site/offline.js
+      - run: node --check site/sw.js

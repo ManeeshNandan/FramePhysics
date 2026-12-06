@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 — Offline workspace and projects
+
+- Add scoped PWA manifest, SVG icon, service worker and versioned offline cache.
+- Add local project library, validated JSON import/export, reference and two-keyframe timeline restoration.
+- Add PNG capture, installation status and project navigation.
+- Add 22 project checks and one cache coverage test (132 total).
+
 ## 0.7.0 — Photography Academy
 
 - Add seven structured lessons with quizzes and simulator demonstrations or related lab links.

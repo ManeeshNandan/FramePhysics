@@ -4,10 +4,13 @@
 
 [![Tests](https://github.com/ManeeshNandan/FramePhysics/actions/workflows/ci.yml/badge.svg)](https://github.com/ManeeshNandan/FramePhysics/actions/workflows/ci.yml)
 
-**Version 0.7.0 — early development preview.** Not a calibrated camera simulator or a stable release.
+**Version 0.8.0 — early development preview.** Not a calibrated camera simulator or a stable release.
+
+**[Open the live simulator](https://maneeshnandan.github.io/FramePhysics/)**
 
 ## Features
 
+- PWA manifest and offline application cache, local library of 30 named projects, validated JSON import/export, reference and timeline restoration, and 720×420 PNG capture.
 - Photography Academy: seven lessons with quizzes, six scored simulator challenges, difficulty filters, best scores, achievements and local browser progress.
 - Thin-lens depth of field, hyperfocal distance, near/far limits, horizontal field of view and magnification.
 - Equipment comparison with four sourced camera bodies and four prime lenses (Sony, Nikon, Canon, Fujifilm), custom sensor/lens fields, native mount checks and direct simulator application.
@@ -41,12 +44,12 @@ The `site/` directory is the complete static application. A GitHub Actions Pages
 
 ## Scientific model
 
-See [academy guide](docs/academy.md), [model notes](docs/optics.md) and [equipment sources](docs/equipment.md). Equipment profiles are nominal optical presets, not measured lens/sensor calibration. 3D mode traces analytic geometry through a sampled ideal thin lens; the 2D fallback is a fixed stylized illustration. Neither is a calibrated photographic simulation. Exposure is linear-light relative to an assumed scene EV; grain and directional Gaussian motion are illustrative models, not calibrated sensor or shutter models. Measured lens profiles, arbitrary object editing and full light transport are not implemented. WebGL2 availability and sampling performance vary by device.
+See [project guide](docs/projects.md), [academy guide](docs/academy.md), [model notes](docs/optics.md) and [equipment sources](docs/equipment.md). Equipment profiles are nominal optical presets, not measured lens/sensor calibration. 3D mode traces analytic geometry through a sampled ideal thin lens; the 2D fallback is a fixed stylized illustration. Neither is a calibrated photographic simulation. Exposure is linear-light relative to an assumed scene EV; grain and directional Gaussian motion are illustrative models, not calibrated sensor or shutter models. Measured lens profiles, arbitrary object editing and full light transport are not implemented. WebGL2 availability and sampling performance vary by device.
 
 ## Roadmap
 
-- v0.8: offline operation, saved projects and exports
-- Later: browser validation and release qualification
+- v0.9: browser validation, accessibility, performance and release qualification
+- v1.0: stable release after qualification
 
 ## License
 

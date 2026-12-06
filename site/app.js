@@ -1,3 +1,6 @@
+import {mountProjects} from './projects-ui.js';
+import {validateProject} from './projects.js';
+import {registerOffline} from './offline.js';
 import {optics,blurDiameter,exposureValue} from './optics.js';
 import {exposureStops,motionPixels,renderPixels} from './exposure.js';
 import {SceneRenderer} from './scene3d.js';
@@ -52,8 +55,14 @@ function setup(){
  const shutter=Number(q.get('shutter'));if(shutter>=1&&shutter<=8000)state.shutter=shutter;
  if(isos.includes(Number(q.get('iso'))))state.iso=Number(q.get('iso'));
  const aspect=Number(q.get('cinemaAspect')),squeeze=Number(q.get('squeeze'));if([0,1.3333333333,1.7777777778,1.85,2.39,.5625].includes(aspect))state.cinemaAspect=aspect;if([1,1.33,1.5,2].includes(squeeze))state.squeeze=squeeze;
- mountCinema($('cinema'),()=>({...state}),async patch=>{state={...state,...patch};const done=waitForRender();render();await done});
+ const cinema=mountCinema($('cinema'),()=>({...state}),async patch=>{state={...state,...patch};const done=waitForRender();render();await done});
  mountAcademy($('academy'),{read:()=>({...state}),sensor:sensorSpec,apply:patch=>{const p=patch.preset??state.preset;state={...presets[p],...defaults,preset:p,sensor:'full',...patch};render()},goTo:id=>$(id)?.scrollIntoView({block:'start'})});
+ mountProjects($('projects'),{
+  snapshot:()=>({camera:{...state},reference:saved?{...saved}:null,timeline:cinema.snapshot()}),
+  restore:value=>{const p=validateProject(value);cinema.restore(p.timeline);state={...p.camera};saved=p.reference?{...p.reference}:null;$('baselinePanel').hidden=!saved;render()},
+  capture:async()=>{const result=await raster({...state});return new Promise((resolve,reject)=>result.temp.toBlob(blob=>blob?resolve(blob):reject(Error('PNG encoding failed.')),'image/png'))}
+ });
+ registerOffline($('offlineStatus'),$('installApp'));
  mountMacro($('macro'));
  mountEquipment($('equipment'),cfg=>{
   state={...state,sensor:'custom',sensorW:cfg.sensorWidth,sensorH:cfg.sensorHeight,focal:cfg.focal,aperture:cfg.aperture,distance:cfg.distance};

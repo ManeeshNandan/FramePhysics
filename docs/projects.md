@@ -1,0 +1,5 @@
+# Projects and offline use
+
+Save up to 30 named projects in browser local storage. Each includes camera settings, optional frozen reference settings (re-rendered on restore), and cinema timeline including playhead. Loading does not start playback. Projects also serve as custom named presets. Export JSON for backups; imports are validated and limited to 100 KB and do not automatically save. Legacy settings-only JSON is not a project file. Academy progress, active challenge, macro calculator and equipment comparison fields are not included. Browser storage can be cleared or unavailable. Export important work.
+
+PNG captures the current settings at 720×420 including frame masks and may fall back to 2D. No real photo or video export. Offline shell is cached on HTTPS or localhost after installation. Updates wait for old tabs to close. Installation support varies, especially SVG manifest icons; use the browser's Add to Home Screen where supported. External links need internet. Browser/GPU/PWA qualification remains pending.
