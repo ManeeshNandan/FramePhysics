@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0 — Stable release source
+
+- Freeze the existing feature set and align application, manifest cache, and package versions.
+- Gate stable publication on exact-commit numerical, browser, audit, benchmark, Pages deployment and public-site verification.
+- Produce a portable ZIP and SHA-256 checksum with the stable GitHub release; never overwrite existing release tags.
+
+Publication status is recorded in GitHub Releases and Actions, not inferred from the version string.
+
 ## 1.0.0-rc.2 — Reproducible deployment qualification
 
 - Commit the actual RC1 CI-generated npm lockfile; switch qualification to npm ci.

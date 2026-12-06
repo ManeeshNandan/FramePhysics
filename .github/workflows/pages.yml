@@ -5,13 +5,15 @@ on:
     branches: [main]
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
   deploy:
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
@@ -54,3 +56,44 @@ jobs:
         env:
           FRAMEPHYSICS_LIVE_URL: ${{ steps.deployment.outputs.page_url }}
         run: npm run test:live
+  publish-stable:
+    name: Publish qualified v1.0.0
+    needs: deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish exact qualified commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          if [[ "$version" != "1.0.0" ]]; then
+            echo "Not the stable 1.0.0 version; no release."
+            exit 0
+          fi
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Stable release already exists; leaving it untouched."
+            exit 0
+          fi
+          refs="$(git ls-remote --tags origin refs/tags/v1.0.0)"
+          if [[ -n "$refs" ]]; then
+            echo "Existing tag without a visible release: refusing to overwrite."
+            exit 1
+          fi
+          mkdir -p dist
+          git archive --format=zip --prefix=FramePhysics-1.0.0/ "$GITHUB_SHA" site LICENSE README.md docs CHANGELOG.md SECURITY.md > dist/FramePhysics-1.0.0.zip
+          (cd dist && sha256sum FramePhysics-1.0.0.zip > SHA256SUMS)
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')"
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "Main advanced during qualification; refusing to publish stale commit."
+            exit 1
+          fi
+          gh release create v1.0.0 dist/FramePhysics-1.0.0.zip dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "FramePhysics v1.0.0" --notes-file docs/release-1.0.md --latest

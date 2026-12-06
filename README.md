@@ -4,11 +4,13 @@
 
 [![Tests](https://github.com/ManeeshNandan/FramePhysics/actions/workflows/ci.yml/badge.svg)](https://github.com/ManeeshNandan/FramePhysics/actions/workflows/ci.yml)
 
-**Version 1.0.0-rc.2 — release candidate.** Not a calibrated camera simulator or a stable release.
+[![Pages and release qualification](https://github.com/ManeeshNandan/FramePhysics/actions/workflows/pages.yml/badge.svg)](https://github.com/ManeeshNandan/FramePhysics/actions/workflows/pages.yml) · [GitHub releases](https://github.com/ManeeshNandan/FramePhysics/releases)
+
+**Version 1.0.0.** An educational simulator, not a calibrated camera model. The stable release is published only after the exact source commit passes qualification and the public website check.
 
 **[Open the live simulator](https://maneeshnandan.github.io/FramePhysics/)** · [2D compatibility mode](https://maneeshnandan.github.io/FramePhysics/?mode=2d)
 
-If an older offline version remains visible, save your work, close other FramePhysics tabs and reopen the site. RC2 adds an explicit update prompt for future versions.
+If an older offline version remains visible, save your work, close other FramePhysics tabs and reopen the site. When an update is ready, save your work and use Update app.
 
 ## Features
 
@@ -50,7 +52,7 @@ See [project guide](docs/projects.md), [academy guide](docs/academy.md), [model 
 
 ## Qualification
 
-The release gate runs numerical checks and Chromium, Firefox and WebKit browser tests, including Chromium SwiftShader rendering, offline reload, project import/export and responsive layouts. Run `npm ci --ignore-scripts`, `npx playwright install --with-deps chromium firefox webkit`, and `npm run test:browser`. Playwright is a development dependency only. See [qualification criteria](docs/qualification.md) and [CI results](https://github.com/ManeeshNandan/FramePhysics/actions). The Pages workflow verifies deployed file hashes and a live mobile-width browser render after publication. Version 1.0 requires verified qualification; this release candidate is not yet stable. Run `npm run benchmark` for CPU image-processing timings.
+The release gate runs numerical checks and Chromium, Firefox and WebKit browser tests, including Chromium SwiftShader rendering, offline reload, project import/export and responsive layouts. Run `npm ci --ignore-scripts`, `npx playwright install --with-deps chromium firefox webkit`, and `npm run test:browser`. Playwright is a development dependency only. See [qualification criteria](docs/qualification.md) and [CI results](https://github.com/ManeeshNandan/FramePhysics/actions). The Pages workflow verifies deployed file hashes and a live mobile-width browser render after publication. The stable GitHub release is published automatically only after all deployment qualification steps succeed. See [release notes and installation](docs/release-1.0.md). Run `npm run benchmark` for CPU image-processing timings.
 
 ## License
 
