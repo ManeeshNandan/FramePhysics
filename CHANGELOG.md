@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-rc.1 — Stable-release candidate
+
+- Repair explicit SVG raster dimensions and add full-frame coverage and reference consistency checks.
+- Replace browser-specific offline emulation with actual local-origin shutdown testing across all engines.
+- Add local-only requests and literal untrusted project-name checks, CPU processing benchmark, npm audit gate, and dependency lock capture.
+- Add two regression unit checks (137 total); stable release remains gated on exact-commit browser, audit and deployment evidence.
+
 ## 0.9.0 — Release qualification preview
 
 - Add browser matrix and mandatory Chromium software WebGL shader checks, offline reload, project/PNG round-trip, academy and viewport checks.

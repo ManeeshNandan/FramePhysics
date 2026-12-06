@@ -126,13 +126,14 @@ function raster2d(settings){
  const blur=z=>Math.min(28,blurDiameter(focal,aperture,distance,z)*720/s.sensorWidth/2.355);
  const motion=motionPixels(focal,s.sensorWidth,subject,speed,1/shutter,720);
  set('bgBlur',blur(background));set('fgBlur',blur(.35));set('subjectBlur',Math.min(42,Math.hypot(blur(subject),motion/Math.sqrt(12)))+' '+blur(subject));
- // XMLSerializer supplies the SVG namespace; avoid duplicate xmlns attributes.clone.setAttribute('width','720');clone.setAttribute('height','420');
+ // XMLSerializer supplies the SVG namespace; avoid duplicate xmlns attributes.
+ clone.setAttribute('width','720');clone.setAttribute('height','420');
  // Remove guides so histogram measures scene pixels only.
  clone.querySelector('#guides').remove();
  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml'}));
  return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{URL.revokeObjectURL(url);resolve(im)};im.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Preview image failed'))};im.src=url}).then(im=>{
   const temp=document.createElement('canvas');temp.width=720;temp.height=420;
-  const c=temp.getContext('2d',{willReadFrequently:true});c.drawImage(im,0,0);
+  const c=temp.getContext('2d',{willReadFrequently:true});c.drawImage(im,0,0,temp.width,temp.height);
   const pixels=c.getImageData(0,0,720,420);
   const stats=processPixels(pixels,settings);
   c.putImageData(pixels,0,0);frameImage(temp,settings);return {temp,stats};

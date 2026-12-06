@@ -4,7 +4,7 @@
 
 [![Tests](https://github.com/ManeeshNandan/FramePhysics/actions/workflows/ci.yml/badge.svg)](https://github.com/ManeeshNandan/FramePhysics/actions/workflows/ci.yml)
 
-**Version 0.9.0 — release qualification preview.** Not a calibrated camera simulator or a stable release.
+**Version 1.0.0-rc.1 — release candidate.** Not a calibrated camera simulator or a stable release.
 
 **[Open the live simulator](https://maneeshnandan.github.io/FramePhysics/)**
 
@@ -48,7 +48,7 @@ See [project guide](docs/projects.md), [academy guide](docs/academy.md), [model 
 
 ## Qualification
 
-The release gate runs numerical checks and Chromium, Firefox and WebKit browser tests, including Chromium SwiftShader rendering, offline reload, project import/export and responsive layouts. Run `npm install --ignore-scripts`, `npx playwright install --with-deps chromium firefox webkit`, and `npm run test:browser`. Playwright is a development dependency only. See [qualification criteria](docs/qualification.md) and [CI results](https://github.com/ManeeshNandan/FramePhysics/actions). Version 1.0 requires verified qualification; no guarantee of stable status is implied.
+The release gate runs numerical checks and Chromium, Firefox and WebKit browser tests, including Chromium SwiftShader rendering, offline reload, project import/export and responsive layouts. Run `npm install --ignore-scripts`, `npx playwright install --with-deps chromium firefox webkit`, and `npm run test:browser`. Playwright is a development dependency only. See [qualification criteria](docs/qualification.md) and [CI results](https://github.com/ManeeshNandan/FramePhysics/actions). Version 1.0 requires verified qualification; this release candidate is not yet stable. Run `npm run benchmark` for CPU image-processing timings.
 
 ## License
 
