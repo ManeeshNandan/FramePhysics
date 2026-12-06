@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — Cinematography studio
+
+- Add two-keyframe rack focus and camera-pose interpolation, timeline scrub, paced preview playback and CSV shot export.
+- Add frame rate/shutter-angle controls, cinematic crop masks and idealized anamorphic horizontal field widening in 3D.
+- Support fractional shutter denominators and shareable current cinema settings; preserve existing optical, macro and equipment labs.
+- Add 18 cinematography checks (91 total).
+
 ## 0.5.0 — Advanced photography lab
 
 - Add close-focus optics and bounded focus-stack planner with coverage diagram and CSV capture positions.

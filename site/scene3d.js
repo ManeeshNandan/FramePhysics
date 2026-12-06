@@ -10,7 +10,7 @@ const fragment = `#version 300 es
 precision highp float;
 out vec4 outColor;
 uniform vec2 resolution, halfField;
-uniform float apertureRadius, focusDistance, cameraX, cameraHeight, yaw, subjectZ, backgroundZ, speed, shutter;
+uniform float apertureRadius, focusDistance, cameraX, cameraHeight, yaw, subjectZ, backgroundZ, speed, shutter, squeeze;
 uniform int sceneType, samples, blades;
 const float PI=3.14159265359;
 const vec3 SUN=vec3(-0.4364358,0.8728716,-0.2182179);
@@ -92,7 +92,7 @@ void main(){
  vec2 uv=gl_FragCoord.xy/resolution*2.0-1.0;
  vec3 forward=vec3(sin(yaw),0,cos(yaw)),right=vec3(cos(yaw),0,-sin(yaw)),up=vec3(0,1,0);
  vec3 eye=vec3(cameraX,cameraHeight,0);
- vec3 target=eye+focusDistance*(forward+right*uv.x*halfField.x+up*uv.y*halfField.y);
+ vec3 target=eye+focusDistance*(forward+right*uv.x*halfField.x*squeeze+up*uv.y*halfField.y);
  vec3 color=vec3(0);
  // Fixed low-discrepancy aperture/time samples; bounded cost and repeatable comparisons.
  for(int i=0;i<12;i++){
@@ -119,7 +119,7 @@ export class SceneRenderer {
   gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||'Shader link failed');
   this.program=program;this.vao=gl.createVertexArray();this.uniforms={};
-  for(const name of ['resolution','halfField','apertureRadius','focusDistance','cameraX','cameraHeight','yaw','subjectZ','backgroundZ','speed','shutter','sceneType','samples','blades'])this.uniforms[name]=gl.getUniformLocation(program,name);
+  for(const name of ['resolution','halfField','apertureRadius','focusDistance','cameraX','cameraHeight','yaw','subjectZ','backgroundZ','speed','shutter','sceneType','samples','blades','squeeze'])this.uniforms[name]=gl.getUniformLocation(program,name);
  }
  render(settings,sensorWidth){
   const gl=this.gl;if(gl.isContextLost())throw new Error('WebGL context lost');
@@ -127,7 +127,7 @@ export class SceneRenderer {
   gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.useProgram(this.program);gl.bindVertexArray(this.vao);
   const u=this.uniforms, f=(k,v)=>gl.uniform1f(u[k],v);
   gl.uniform2f(u.resolution,this.canvas.width,this.canvas.height);gl.uniform2f(u.halfField,g.halfX,g.halfY);
-  f('apertureRadius',g.apertureRadius);f('focusDistance',g.focus);f('cameraX',settings.cameraX);f('cameraHeight',settings.cameraHeight);f('yaw',settings.yaw*Math.PI/180);f('subjectZ',settings.subject);f('backgroundZ',settings.background);f('speed',settings.speed);f('shutter',1/settings.shutter);
+  f('apertureRadius',g.apertureRadius);f('focusDistance',g.focus);f('cameraX',settings.cameraX);f('cameraHeight',settings.cameraHeight);f('yaw',settings.yaw*Math.PI/180);f('subjectZ',settings.subject);f('backgroundZ',settings.background);f('speed',settings.speed);f('shutter',1/settings.shutter);f('squeeze',settings.squeeze||1);
   gl.uniform1i(u.sceneType,({portrait:0,street:1,landscape:2,night:3})[settings.preset]??0);
   gl.uniform1i(u.blades,settings.blades||0);
   gl.uniform1i(u.samples,settings.quality==='draft'?1:settings.quality==='high'?12:6);

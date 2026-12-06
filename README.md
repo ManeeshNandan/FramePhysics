@@ -4,7 +4,7 @@
 
 [![Tests](https://github.com/ManeeshNandan/FramePhysics/actions/workflows/ci.yml/badge.svg)](https://github.com/ManeeshNandan/FramePhysics/actions/workflows/ci.yml)
 
-**Version 0.5.0 — early development preview.** Not a calibrated camera simulator or a stable release.
+**Version 0.6.0 — early development preview.** Not a calibrated camera simulator or a stable release.
 
 ## Features
 
@@ -12,6 +12,7 @@
 - Equipment comparison with four sourced camera bodies and four prime lenses (Sony, Nikon, Canon, Fujifilm), custom sensor/lens fields, native mount checks and direct simulator application.
 - Adjustable focal length, aperture, focus distance, sensor format, shutter speed and ISO.
 - Native WebGL2 analytical 3D scenes with camera yaw, height and lateral position, movable subject/background, finite-focus perspective and sampled circular aperture and shutter.
+- Cinematography studio with two-keyframe rack focus, lateral camera movement, height, yaw, focal length, shutter-angle timing, timeline scrubbing, adaptive playback, aspect masks, idealized anamorphic widening and shot CSV export.
 - Macro optics and focus-stack planning with magnification, effective aperture, bellows loss, diffraction, overlap chart and CSV capture positions (not image fusion).
 - Adjustable radial distortion, vignetting, lateral chromatic shift, diffraction approximation, polygonal aperture sampling and night scene preset.
 - Four scene distance presets, illustrative layered Gaussian blur, directional motion blur, linear-light exposure and seeded synthetic ISO grain.
@@ -43,8 +44,8 @@ See [model notes](docs/optics.md) and [equipment sources](docs/equipment.md). Eq
 
 ## Roadmap
 
-- v0.6: cinematography and rack-focus tools
-- Later: macro, cinematography, lessons, offline operation and browser validation
+- v0.7: photography academy and interactive challenges
+- Later: offline operation, exports and browser validation
 
 ## License
 

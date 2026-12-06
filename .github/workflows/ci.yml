@@ -21,3 +21,5 @@ jobs:
       - run: node --check site/equipment-ui.js
       - run: node --check site/advanced.js
       - run: node --check site/macro-ui.js
+      - run: node --check site/cinema.js
+      - run: node --check site/cinema-ui.js
