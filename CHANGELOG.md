@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-rc.2 — Reproducible deployment qualification
+
+- Commit the actual RC1 CI-generated npm lockfile; switch qualification to npm ci.
+- Verify public deployed file SHA-256 hashes and render a mobile-width live 2D smoke test after Pages deployment.
+- Add visible version marker and explicit service worker update prompt.
+- Add two release consistency tests (139 total).
+
 ## 1.0.0-rc.1 — Stable-release candidate
 
 - Repair explicit SVG raster dimensions and add full-frame coverage and reference consistency checks.

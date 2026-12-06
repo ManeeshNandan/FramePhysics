@@ -38,7 +38,7 @@ jobs:
       - run: node --check site/projects-ui.js
       - run: node --check site/offline.js
       - run: node --check site/sw.js
-      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm audit --audit-level=high
       - run: npm run benchmark
       - run: npx playwright install --with-deps chromium firefox webkit
@@ -50,3 +50,7 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify public website and rendered simulator
+        env:
+          FRAMEPHYSICS_LIVE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: npm run test:live
