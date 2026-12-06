@@ -8,6 +8,7 @@ import {diffractionDiameter,lensEffects} from './advanced.js';
 import {mountMacro} from './macro-ui.js';
 import {cropRect,anamorphicFov} from './cinema.js';
 import {mountCinema} from './cinema-ui.js';
+import {mountAcademy} from './academy-ui.js';
 const $=id=>document.getElementById(id);
 const sensors={full:{sensorWidth:36,coc:.03},aps:{sensorWidth:23.6,coc:.02},mft:{sensorWidth:17.3,coc:.015}};
 const sensorSpec=settings=>settings.sensor==='custom'?sensorProfile(settings.sensorW,settings.sensorH):sensors[settings.sensor];
@@ -52,6 +53,7 @@ function setup(){
  if(isos.includes(Number(q.get('iso'))))state.iso=Number(q.get('iso'));
  const aspect=Number(q.get('cinemaAspect')),squeeze=Number(q.get('squeeze'));if([0,1.3333333333,1.7777777778,1.85,2.39,.5625].includes(aspect))state.cinemaAspect=aspect;if([1,1.33,1.5,2].includes(squeeze))state.squeeze=squeeze;
  mountCinema($('cinema'),()=>({...state}),async patch=>{state={...state,...patch};const done=waitForRender();render();await done});
+ mountAcademy($('academy'),{read:()=>({...state}),sensor:sensorSpec,apply:patch=>{const p=patch.preset??state.preset;state={...presets[p],...defaults,preset:p,sensor:'full',...patch};render()},goTo:id=>$(id)?.scrollIntoView({block:'start'})});
  mountMacro($('macro'));
  mountEquipment($('equipment'),cfg=>{
   state={...state,sensor:'custom',sensorW:cfg.sensorWidth,sensorH:cfg.sensorHeight,focal:cfg.focal,aperture:cfg.aperture,distance:cfg.distance};

@@ -4,10 +4,11 @@
 
 [![Tests](https://github.com/ManeeshNandan/FramePhysics/actions/workflows/ci.yml/badge.svg)](https://github.com/ManeeshNandan/FramePhysics/actions/workflows/ci.yml)
 
-**Version 0.6.0 — early development preview.** Not a calibrated camera simulator or a stable release.
+**Version 0.7.0 — early development preview.** Not a calibrated camera simulator or a stable release.
 
 ## Features
 
+- Photography Academy: seven lessons with quizzes, six scored simulator challenges, difficulty filters, best scores, achievements and local browser progress.
 - Thin-lens depth of field, hyperfocal distance, near/far limits, horizontal field of view and magnification.
 - Equipment comparison with four sourced camera bodies and four prime lenses (Sony, Nikon, Canon, Fujifilm), custom sensor/lens fields, native mount checks and direct simulator application.
 - Adjustable focal length, aperture, focus distance, sensor format, shutter speed and ISO.
@@ -40,12 +41,12 @@ The `site/` directory is the complete static application. A GitHub Actions Pages
 
 ## Scientific model
 
-See [model notes](docs/optics.md) and [equipment sources](docs/equipment.md). Equipment profiles are nominal optical presets, not measured lens/sensor calibration. 3D mode traces analytic geometry through a sampled ideal thin lens; the 2D fallback is a fixed stylized illustration. Neither is a calibrated photographic simulation. Exposure is linear-light relative to an assumed scene EV; grain and directional Gaussian motion are illustrative models, not calibrated sensor or shutter models. Measured lens profiles, arbitrary object editing and full light transport are not implemented. WebGL2 availability and sampling performance vary by device.
+See [academy guide](docs/academy.md), [model notes](docs/optics.md) and [equipment sources](docs/equipment.md). Equipment profiles are nominal optical presets, not measured lens/sensor calibration. 3D mode traces analytic geometry through a sampled ideal thin lens; the 2D fallback is a fixed stylized illustration. Neither is a calibrated photographic simulation. Exposure is linear-light relative to an assumed scene EV; grain and directional Gaussian motion are illustrative models, not calibrated sensor or shutter models. Measured lens profiles, arbitrary object editing and full light transport are not implemented. WebGL2 availability and sampling performance vary by device.
 
 ## Roadmap
 
-- v0.7: photography academy and interactive challenges
-- Later: offline operation, exports and browser validation
+- v0.8: offline operation, saved projects and exports
+- Later: browser validation and release qualification
 
 ## License
 

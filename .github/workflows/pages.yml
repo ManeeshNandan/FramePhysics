@@ -32,6 +32,8 @@ jobs:
       - run: node --check site/macro-ui.js
       - run: node --check site/cinema.js
       - run: node --check site/cinema-ui.js
+      - run: node --check site/academy.js
+      - run: node --check site/academy-ui.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

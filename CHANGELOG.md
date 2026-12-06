@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 — Photography Academy
+
+- Add seven structured lessons with quizzes and simulator demonstrations or related lab links.
+- Add six practical camera challenges, deterministic goal scoring, fixed-scene validation and best scores.
+- Add difficulty filters, local progress persistence, achievements and reset controls.
+- Add 18 academy tests, including actual optical solution and anti-bypass cases (109 total).
+
 ## 0.6.0 — Cinematography studio
 
 - Add two-keyframe rack focus and camera-pose interpolation, timeline scrub, paced preview playback and CSV shot export.

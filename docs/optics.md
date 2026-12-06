@@ -31,3 +31,7 @@ For a symmetric ideal lens at magnification m, focus distance from the principal
 ## Cinematography (v0.6)
 
 Shutter duration = angle/(360 × frame rate). Two captured poses interpolate axial focus distance, lateral camera position, height, yaw and focal length, either linearly or with smoothstep easing. Diopter interpolation blends reciprocal distance rather than meters. The timeline includes both endpoints; CSV contains round(duration × fps)+1 samples with uniform normalized spacing. Playback waits for completed renders and skips late samples; it is not a guaranteed real-time frame rate or encoded video export. Camera pose is constant within each sampled frame; only the existing subject motion is integrated over shutter time. Anamorphic mode scales horizontal ray angle tangent by the squeeze ratio, producing a simplified wider view and vertically elongated defocus in the display; it is not a measured anamorphic lens model. The aspect mask crops the fixed 720×420 preview without stretching; histogram measures the full frame before bars. 2D fallback applies masks but not camera pose or anamorphic optics. Current frame settings can be shared; the full timeline is exported as CSV rather than embedded in shared URLs.
+
+## Academy (v0.7)
+
+Exercises score the existing analytical thin-lens, exposure and nominal motion formulas, with fixed scene parameters. Scores do not validate real photographs or rendered image aesthetics. See the academy guide for details.
