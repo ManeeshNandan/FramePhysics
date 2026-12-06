@@ -1,0 +1,16 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {optics,blurDiameter,exposureValue} from '../site/optics.js';
+test("50 mm reference",()=>assert.ok((()=>Math.abs(optics({focal:50,aperture:2,distance:3,sensorWidth:36,coc:.03}).hyperfocal-41.7166666667)<1e-8)()));
+test("near and far bracket focus",()=>assert.ok((()=>{const o=optics({focal:50,aperture:2,distance:3,sensorWidth:36,coc:.03});return o.near<3&&o.far>3})()));
+test("hyperfocal far infinity",()=>assert.ok((()=>{const p={focal:24,aperture:8,distance:3,sensorWidth:36,coc:.03};return optics({...p,distance:optics(p).hyperfocal}).far===Infinity})()));
+test("smaller aperture increases depth",()=>assert.ok((()=>{const p={focal:50,aperture:2,distance:3,sensorWidth:36,coc:.03};return optics({...p,aperture:8}).dof>optics(p).dof})()));
+test("crop sensor reduces field of view",()=>assert.ok((()=>{const p={focal:50,aperture:2,distance:3,sensorWidth:36,coc:.03};return optics({...p,sensorWidth:23.6}).fov<optics(p).fov})()));
+test("focused object zero blur",()=>assert.ok((()=>blurDiameter(50,2,3,3)===0)()));
+test("stopping down halves blur",()=>assert.ok((()=>blurDiameter(50,4,3,10)===blurDiameter(50,2,3,10)/2)()));
+test("background blur positive",()=>assert.ok((()=>blurDiameter(50,2,3,10)>0)()));
+test("EV100 reference",()=>assert.ok((()=>exposureValue(16,1/128,100)===15)()));
+test("ISO doubling one stop",()=>assert.ok((()=>exposureValue(8,1/125,200)===exposureValue(8,1/125,100)-1)()));
+test("invalid focus rejected",()=>assert.ok((()=>{try{optics({focal:50,aperture:2,distance:.01,sensorWidth:36,coc:.03});return false}catch(e){return e instanceof RangeError}})()));
+test("invalid exposure rejected",()=>assert.ok((()=>{try{exposureValue(0,1,100);return false}catch(e){return e instanceof RangeError}})()));
+test("near hyperfocal is half hyperfocal",()=>assert.ok((()=>{const p={focal:35,aperture:8,distance:3,sensorWidth:36,coc:.03};const h=optics(p).hyperfocal;return Math.abs(optics({...p,distance:h}).near-h/2)<1e-10})()));
