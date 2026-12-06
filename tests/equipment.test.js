@@ -1,0 +1,18 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {cameras,lenses,sensorProfile,compatibility,equipmentSettings} from '../site/equipment.js';
+test("full frame crop equals one",()=>assert.ok((()=>sensorProfile(36,24).crop===1)()));
+test("APS-C crop near 1.5",()=>assert.ok((()=>Math.abs(sensorProfile(23.5,15.7).crop-1.53)<.02)()));
+test("horizontal equivalence independent of height",()=>assert.ok((()=>sensorProfile(24,16).horizontalCrop===1.5&&sensorProfile(24,12).horizontalCrop===1.5)()));
+test("CoC scaled by diagonal",()=>assert.ok((()=>Math.abs(sensorProfile(18,12).coc-.015)<1e-12)()));
+test("invalid dimensions rejected",()=>assert.ok((()=>{try{sensorProfile(0,24);return false}catch(e){return e instanceof RangeError}})()));
+test("native pair compatible",()=>assert.ok((()=>compatibility(cameras[0],lenses[0]).ok)()));
+test("mount mismatch rejected",()=>assert.ok((()=>!compatibility(cameras[0],lenses[2]).ok)()));
+test("APS image circle rejection",()=>assert.ok((()=>!compatibility({...cameras[0],mount:"X"},lenses[3]).ok)()));
+test("custom fit marked unverified",()=>assert.ok((()=>compatibility({...cameras[0],mount:"custom"},lenses[0]).message.includes("not verified"))()));
+test("equivalent focal length",()=>assert.ok((()=>Math.abs(equipmentSettings(cameras[3],lenses[3],2,3).equivalentFocal-53.6)<.3)()));
+test("equivalent aperture",()=>assert.ok((()=>Math.abs(equipmentSettings(cameras[3],lenses[3],2,3).equivalentAperture-3.06)<.04)()));
+test("minimum focus enforced",()=>assert.ok((()=>{try{equipmentSettings(cameras[0],lenses[0],2,.5);return false}catch(e){return e instanceof RangeError}})()));
+test("aperture enforced",()=>assert.ok((()=>{try{equipmentSettings(cameras[1],lenses[1],22,3);return false}catch(e){return e instanceof RangeError}})()));
+test("invalid lens numeric fields rejected",()=>assert.ok((()=>{try{equipmentSettings(cameras[1],{...lenses[1],wide:NaN},2,3);return false}catch(e){return e instanceof RangeError}})()));
+test("all curated native pairs valid",()=>assert.ok((()=>cameras.every((c,i)=>equipmentSettings(c,lenses[i],lenses[i].wide,3).focal===lenses[i].focal))()));

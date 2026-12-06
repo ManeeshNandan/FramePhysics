@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — Equipment comparison lab
+
+- Add four manufacturer-sourced camera and four prime lens profiles, custom profiles, and two independent numerical comparison panels.
+- Check native mount, nominal image circle, aperture limits and minimum focus distance; apply a validated configuration to the live simulator.
+- Add diagonal and horizontal crop equivalence, equivalent DOF aperture, and custom sensor dimensions to shared settings.
+- Add 15 equipment checks (55 total) and profile provenance documentation.
+
 ## 0.3.0 — Interactive 3D optics lab
 
 - Add native WebGL2 analytic ray renderer with thin-lens aperture sampling and shutter-time sampling.
