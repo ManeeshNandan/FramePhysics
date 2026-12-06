@@ -1,0 +1,17 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {exposureStops,motionPixels,noiseSigma,srgbToLinear,linearToSrgb,renderPixels} from '../site/exposure.js';
+test("reference exposure",()=>assert.ok((()=>exposureStops(16,1/128,100,15)===0)()));
+test("one stop from doubled shutter time",()=>assert.ok((()=>exposureStops(8,1/125,100,12)-exposureStops(8,1/250,100,12)===1)()));
+test("ISO gain",()=>assert.ok((()=>exposureStops(8,1/125,400,12)-exposureStops(8,1/125,100,12)===2)()));
+test("compensation offset",()=>assert.ok((()=>exposureStops(8,1/125,100,12,1)-exposureStops(8,1/125,100,12)===1)()));
+test("stationary subject",()=>assert.ok((()=>motionPixels(50,36,3,0,1/125,720)===0)()));
+test("longer shutter doubles motion",()=>assert.ok((()=>motionPixels(50,36,3,2,1/60,720)===2*motionPixels(50,36,3,2,1/120,720))()));
+test("noise increases with ISO",()=>assert.ok((()=>noiseSigma(1600)===4*noiseSigma(100))()));
+test("sRGB round trip",()=>assert.ok((()=>Math.abs(linearToSrgb(srgbToLinear(.5))-.5)<1e-12)()));
+test("histogram counts opaque pixels",()=>assert.ok((()=>{const a=new Uint8ClampedArray([100,100,100,255,10,10,10,255,0,0,0,0]);const h=renderPixels(a,0,100);return h.count===2&&h.hist.every(c=>c.reduce((a,b)=>a+b,0)===2)})()));
+test("overexposure clips",()=>assert.ok((()=>{const a=new Uint8ClampedArray([128,128,128,255]);return renderPixels(a,10,100).highlights===1})()));
+test("seeded output reproducible",()=>assert.ok((()=>{const a=new Uint8ClampedArray([100,100,100,255,50,50,50,255]),b=a.slice();renderPixels(a,0,800,4);renderPixels(b,0,800,4);return a.every((v,i)=>v===b[i])})()));
+test("histogram excludes transparent pixels",()=>assert.ok((()=>renderPixels(new Uint8ClampedArray([255,255,255,0]),0,100).count===0)()));
+test("invalid ISO rejected",()=>assert.ok((()=>{try{noiseSigma(0);return false}catch(e){return e instanceof RangeError}})()));
+test("motion distance validation",()=>assert.ok((()=>{try{motionPixels(50,36,.01,1,1,720);return false}catch(e){return e instanceof RangeError}})()));

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 — Exposure laboratory
+
+- Add scene EV, manual preview bias, directional motion and deterministic ISO grain.
+- Compute RGB histogram and clipping statistics from rasterized preview pixels.
+- Add frozen reference comparison and 14 new numerical checks (27 total).
+- Fix local start command and label ISO-normalized EV accurately.
+
 ## 0.1.0 — Initial development preview
 
 - Implement independent thin-lens optical engine and exposure value calculation.

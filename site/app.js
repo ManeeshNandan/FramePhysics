@@ -1,10 +1,16 @@
 import {optics,blurDiameter,exposureValue} from './optics.js';
+import {exposureStops,motionPixels,renderPixels} from './exposure.js';
 const $=id=>document.getElementById(id);
 const sensors={full:{sensorWidth:36,coc:.03},aps:{sensorWidth:23.6,coc:.02},mft:{sensorWidth:17.3,coc:.015}};
 const presets={portrait:{focal:85,aperture:1.8,distance:3,subject:3,background:18,shutter:250,iso:100},street:{focal:35,aperture:5.6,distance:6,subject:6,background:35,shutter:250,iso:400},landscape:{focal:24,aperture:8,distance:12,subject:12,background:100,shutter:125,iso:100}};
-const ranges=[['focal','Focal length',16,200,1,' mm'],['aperture','Aperture',1.4,22,.1,''],['distance','Focus distance',.5,30,.1,' m']];
+const ranges=[['focal','Focal length',16,200,1,' mm'],['aperture','Aperture',1.4,22,.1,''],['distance','Focus distance',.5,30,.1,' m'],['sceneEV','Scene brightness (EV100)',0,16,.5,' EV'],['compensation','Exposure preview bias',-3,3,.5,' EV'],['speed','Subject speed',0,12,.5,' m/s']];
 const speeds=[1,2,4,8,15,30,60,125,250,500,1000,2000,4000,8000],isos=[50,100,200,400,800,1600,3200,6400,12800];
-let state={...presets.portrait,preset:'portrait',sensor:'full'};
+const defaults={sceneEV:12,compensation:0,speed:0};
+let state={...presets.portrait,...defaults,preset:'portrait',sensor:'full'};
+let saved=null,revision=0;
+const scene=$('scene'),canvas=$('preview'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+const baseline=$('baseline'),baseCtx=baseline.getContext('2d');
+
 function setup(){
  for(const [key,label,min,max,step] of ranges){
   const div=document.createElement('div');div.className='control';
@@ -15,11 +21,15 @@ function setup(){
  for(const v of speeds)$('shutter').add(new Option(v===1?'1 s':'1/'+v+' s',v));
  for(const v of isos)$('iso').add(new Option(String(v),v));
  for(const k of ['sensor','shutter','iso'])$(k).addEventListener('change',()=>{state[k]=k==='sensor'?$(k).value:Number($(k).value);render()});
- $('preset').addEventListener('change',()=>{const p=$('preset').value;state={...presets[p],preset:p,sensor:state.sensor};render()});
- $('reset').addEventListener('click',()=>{state={...presets.portrait,preset:'portrait',sensor:'full'};render()});
+ $('preset').addEventListener('change',()=>{const p=$('preset').value;state={...presets[p],...defaults,preset:p,sensor:state.sensor};render()});
+ $('reset').addEventListener('click',()=>{state={...presets.portrait,...defaults,preset:'portrait',sensor:'full'};render()});
  $('share').addEventListener('click',async()=>{const url=new URL(location.href);url.search=new URLSearchParams(Object.entries(state).filter(([k])=>!['subject','background'].includes(k))).toString();try{await navigator.clipboard.writeText(url.href);$('status').textContent='Settings link copied.'}catch{$('status').textContent='Clipboard unavailable. Copy this link: '+url.href}});
  $('save').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({version:1,...state},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='framephysics-settings.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('status').textContent='Settings exported.'});
- const q=new URLSearchParams(location.search);const p=q.get('preset');if(Object.hasOwn(presets,p))state={...presets[p],preset:p,sensor:'full'};
+ $('compare').addEventListener('click',()=>{
+  saved={...state};$('baselinePanel').hidden=false;render();
+ });
+ $('clearCompare').addEventListener('click',()=>{saved=null;$('baselinePanel').hidden=true;render()});
+ const q=new URLSearchParams(location.search);const p=q.get('preset');if(Object.hasOwn(presets,p))state={...presets[p],...defaults,preset:p,sensor:'full'};
  const sensor=q.get('sensor');if(Object.hasOwn(sensors,sensor))state.sensor=sensor;
  for(const [k,,min,max,step] of ranges){if(q.has(k)){const n=Number(q.get(k));if(Number.isFinite(n)&&n>=min&&n<=max)state[k]=Math.min(max,Math.max(min,Number((min+Math.round((n-min)/step)*step).toFixed(3))))}}
  for(const [k,options] of [['shutter',speeds],['iso',isos]])if(options.includes(Number(q.get(k))))state[k]=Number(q.get(k));
@@ -33,10 +43,14 @@ function render(){
  $('sceneLabel').textContent=preset[0].toUpperCase()+preset.slice(1)+' · illustrative';
  const blur=z=>Math.min(28,blurDiameter(focal,aperture,distance,z)*720/s.sensorWidth/2.355);
  $('bgBlur').setAttribute('stdDeviation',blur(background));$('subjectBlur').setAttribute('stdDeviation',blur(subject));$('fgBlur').setAttribute('stdDeviation',blur(.35));
- const referenceEV=10;const brightness=Math.min(1.65,Math.max(.45,Math.pow(2,(referenceEV-ev)/4)));
- $('scene').style.filter='brightness('+brightness+')';
+ const stops=exposureStops(aperture,1/shutter,iso,state.sceneEV,state.compensation);
+ const motion=motionPixels(focal,s.sensorWidth,subject,state.speed,1/shutter,720);
+ $('subjectBlur').setAttribute('stdDeviation',Math.min(42,Math.hypot(blur(subject),motion/Math.sqrt(12)))+' '+blur(subject));
+ $('meter').textContent=(stops>=0?'+':'')+stops.toFixed(1)+' EV';
+ $('meterBar').value=Math.max(-3,Math.min(3,stops));
+ schedulePreview();
  $('cameraReadout').textContent=focal+' mm   /   f/'+aperture+'   /   '+(shutter===1?'1 s':'1/'+shutter+' s')+'   /   ISO '+iso;
- const metrics=[['Near limit',fmt(o.near)],['Far limit',fmt(o.far)],['Depth of field',fmt(o.dof)],['Hyperfocal',fmt(o.hyperfocal)],['Horizontal FOV',o.fov.toFixed(1)+'°'],['Exposure EV100',ev.toFixed(1)],['Background blur',blurDiameter(focal,aperture,distance,background).toFixed(3)+' mm'],['Magnification',o.magnification.toFixed(3)+'×']];
+ const metrics=[['Near limit',fmt(o.near)],['Far limit',fmt(o.far)],['Depth of field',fmt(o.dof)],['Hyperfocal',fmt(o.hyperfocal)],['Horizontal FOV',o.fov.toFixed(1)+'°'],['ISO-normalized EV',ev.toFixed(1)],['Background blur',blurDiameter(focal,aperture,distance,background).toFixed(3)+' mm'],['Magnification',o.magnification.toFixed(3)+'×'],['Motion smear',motion.toFixed(1)+' px'],['Exposure offset',stops.toFixed(1)+' EV']];
  $('metrics').replaceChildren(...metrics.map(([label,val])=>{const d=document.createElement('div');d.className='metric';const l=document.createElement('small');l.textContent=label;const v=document.createElement('strong');v.textContent=val;d.append(l,v);return d}));
  drawChart(o,distance);
 }
@@ -51,5 +65,46 @@ function drawChart(o,d){
  for(let i=0;i<=4;i++){const v=max*i/4;el('text',{x:x(v),y:77,'text-anchor':'middle',fill:'#a9b5c6','font-size':11},v.toFixed(1)+' m')}
  if(o.far>max)el('text',{x:615,y:92,'text-anchor':'end',fill:'#c5f49c','font-size':11},Number.isFinite(o.far)?'Continues beyond chart →':'Extends to infinity →');
  svg.setAttribute('aria-label','Acceptably sharp from '+fmt(o.near)+' to '+fmt(o.far)+', focused at '+d+' meters');
+}
+function raster(settings){
+ const s=sensors[settings.sensor],{focal,aperture,distance,subject,background,shutter,iso,speed,sceneEV,compensation}=settings;
+ const clone=scene.cloneNode(true);
+ const set=(id,value)=>clone.querySelector('#'+id).setAttribute('stdDeviation',value);
+ const blur=z=>Math.min(28,blurDiameter(focal,aperture,distance,z)*720/s.sensorWidth/2.355);
+ const motion=motionPixels(focal,s.sensorWidth,subject,speed,1/shutter,720);
+ set('bgBlur',blur(background));set('fgBlur',blur(.35));set('subjectBlur',Math.min(42,Math.hypot(blur(subject),motion/Math.sqrt(12)))+' '+blur(subject));
+ clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.setAttribute('width','720');clone.setAttribute('height','420');
+ // Remove guides so histogram measures scene pixels only.
+ clone.querySelector('#guides').remove();
+ const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml'}));
+ return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{URL.revokeObjectURL(url);resolve(im)};im.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Preview image failed'))};im.src=url}).then(im=>{
+  const temp=document.createElement('canvas');temp.width=720;temp.height=420;
+  const c=temp.getContext('2d',{willReadFrequently:true});c.drawImage(im,0,0);
+  const pixels=c.getImageData(0,0,720,420);
+  const stats=renderPixels(pixels.data,exposureStops(aperture,1/shutter,iso,sceneEV,compensation),iso);
+  c.putImageData(pixels,0,0);return {temp,stats};
+ });
+}
+let queued=false;
+function schedulePreview(){
+ revision++;
+ if(queued)return;
+ queued=true;
+ requestAnimationFrame(async()=>{
+  queued=false;const id=revision,current={...state},reference=saved&&{...saved};
+  try{
+   const [a,b]=await Promise.all([raster(current),reference?raster(reference):null]);
+   if(id!==revision)return;
+   ctx.drawImage(a.temp,0,0);canvas.hidden=false;scene.hidden=true;
+   drawHistogram(a.stats);
+   if(b){baseCtx.drawImage(b.temp,0,0);$('baselineInfo').textContent=reference.focal+' mm · f/'+reference.aperture+' · 1/'+reference.shutter+' s · ISO '+reference.iso+' · EV '+exposureStops(reference.aperture,1/reference.shutter,reference.iso,reference.sceneEV,reference.compensation).toFixed(1);}
+  }catch{if(id===revision){canvas.hidden=true;scene.hidden=false;$('clipStats').textContent='Raster preview unavailable in this browser.'}}
+ });
+}
+function drawHistogram({hist,shadows,highlights}){
+ const c=$('histogram').getContext('2d'),w=c.canvas.width,h=c.canvas.height;
+ c.clearRect(0,0,w,h);const peak=Math.max(1,...hist.flat());
+ for(let k=0;k<3;k++){c.beginPath();c.moveTo(0,h);hist[k].forEach((n,i)=>c.lineTo((i+.5)*w/64,h-1-n/peak*(h-4)));c.lineTo(w,h);c.closePath();c.fillStyle=['rgba(255,90,100,.48)','rgba(100,230,135,.48)','rgba(90,145,255,.48)'][k];c.fill();}
+ $('clipStats').textContent='Near-black pixels: '+(shadows*100).toFixed(1)+'% · Highlight clipping: '+(highlights*100).toFixed(1)+'%';
 }
 setup();
