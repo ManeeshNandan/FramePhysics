@@ -10,6 +10,8 @@
 
 **[Open the live simulator](https://maneeshnandan.github.io/FramePhysics/)** · [2D compatibility mode](https://maneeshnandan.github.io/FramePhysics/?mode=2d)
 
+If the live site returns HTTP 404, see [Pages deployment status](https://github.com/ManeeshNandan/FramePhysics/actions/workflows/pages.yml) and confirm GitHub Actions is the Pages source. The release requires successful public verification, not merely an uploaded artifact.
+
 If an older offline version remains visible, save your work, close other FramePhysics tabs and reopen the site. When an update is ready, save your work and use Update app.
 
 ## Features
